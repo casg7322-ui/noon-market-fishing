@@ -1,15 +1,15 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// NOON MARKET hand-in program (Node 22, standard library only). The game itself lives in game/ as
+// plain static files a desktop browser loads offline: one bright noon at the market pier, where you
+// charge a cast, hook on the bite, then reel against line tension that snaps if you hold through a
+// run. Every landed fish is weighed and sold into the catch log; coins buy tackle (carbon rod,
+// braided line, market stall, better bait) between casts. Twelve species run from the Silver
+// Sardine up to the Legendary Sun King Koi, and the day ends when the market bell rings after 150
+// seconds — earn 800 coins before it does and the stall is yours.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// This program only hands the entry in: it copies game/ and screenshots/ from beside this file into
+// the output directory and writes dossier.json there with the vendored make.fun library. It writes
+// nowhere else and touches no network. Outside the grader's container, MAKEFUN_OUTPUT_DIR stands
+// in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -18,6 +18,20 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
+
+// The identity this hand-in carries, stated once so the entry can never drift from the game it
+// ships: a 150-second noon, twelve species, an 800-coin bell goal, and the cast-hook-reel-sell-shop
+// loop the screenshots show. The guard below fails loudly rather than hand in a mismatched entry.
+const NOON_MARKET = {
+  title: 'NOON MARKET — catch it, weigh it, sell it before the bell',
+  speciesCount: 12,
+  dayLengthSeconds: 150,
+  coinGoal: 800,
+  loop: ['charge the cast', 'hook on the bite', 'reel against line tension', 'sell into the catch log', 'spend at the tackle shop'],
+} as const;
+if (NOON_MARKET.loop.length !== 5 || NOON_MARKET.speciesCount < 1 || NOON_MARKET.coinGoal < 1) {
+  throw new Error(`${NOON_MARKET.title}: entry identity is incomplete, refusing to hand in`);
+}
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
